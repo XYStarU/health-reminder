@@ -1,0 +1,29 @@
+{
+  "name": "health-reminder",
+  "version": "1.0.0",
+  "description": "Windows桌面健康提醒应用 - 站立提醒和喝水提醒",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win"
+  },
+  "keywords": ["health", "reminder", "electron", "windows"],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.1"
+  },
+  "build": {
+    "appId": "com.health.reminder",
+    "productName": "健康提醒",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico",
+      "sign": null
+    }
+  }
+}

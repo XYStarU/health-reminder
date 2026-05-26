@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>提醒 // ALERT</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --neon-blue: #00f0ff;
+      --neon-pink: #ff00ff;
+      --neon-cyan: #00ffcc;
+      --neon-purple: #8b5cf6;
+      --dark-bg: #0a0a0f;
+      --card-bg: rgba(15, 15, 25, 0.95);
+      --glass-border: rgba(0, 240, 255, 0.3);
+    }
+
+    body {
+      font-family: 'Noto Sans SC', sans-serif;
+      background: var(--dark-bg);
+      color: #e0e0e0;
+      min-height: 100vh;
+      padding: 0;
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .title-bar {
+      height: 32px;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      -webkit-app-region: drag;
+      position: relative;
+      z-index: 100;
+    }
+
+    .title-bar-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--neon-blue);
+      text-shadow: 0 0 5px var(--neon-blue);
+    }
+
+    .title-bar-buttons {
+      display: flex;
+      gap: 8px;
+      -webkit-app-region: no-drag;
+    }
+
+    .title-bar-btn {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-close {
+      background: #ff5f57;
+    }
+
+    .btn-close:hover {
+      background: #ff3b30;
+      box-shadow: 0 0 10px #ff5f57;
+    }
+
+    .content {
+      padding: 20px;
+      height: calc(100vh - 32px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(0, 240, 255, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(255, 0, 255, 0.1) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.15),
+        rgba(0, 0, 0, 0.15) 1px,
+        transparent 1px,
+        transparent 2px
+      );
+      pointer-events: none;
+      z-index: 1;
+      animation: scanline 4s linear infinite;
+    }
+
+    @keyframes scanline {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(4px); }
+    }
+
+    .container {
+      text-align: center;
+      width: 100%;
+      position: relative;
+      z-index: 2;
+    }
+
+    .icon-container {
+      position: relative;
+      width: 100px;
+      height: 100px;
+      margin: 0 auto 20px;
+    }
+
+    .icon-ring {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 2px solid;
+      border-radius: 50%;
+      animation: ringPulse 2s ease-out infinite;
+    }
+
+    .icon-ring:nth-child(1) { animation-delay: 0s; }
+    .icon-ring:nth-child(2) { animation-delay: 0.5s; }
+    .icon-ring:nth-child(3) { animation-delay: 1s; }
+
+    @keyframes ringPulse {
+      0% {
+        transform: scale(0.8);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1.5);
+        opacity: 0;
+      }
+    }
+
+    .icon {
+      position: relative;
+      z-index: 1;
+      font-size: 52px;
+      margin-bottom: 20px;
+      animation: iconBounce 1s ease-in-out infinite;
+      filter: drop-shadow(0 0 20px currentColor);
+    }
+
+    @keyframes iconBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 16px;
+      margin-bottom: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      animation: textGlow 2s ease-in-out infinite;
+    }
+
+    @keyframes textGlow {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.3); }
+    }
+
+    p {
+      font-size: 13px;
+      color: #a0a0a0;
+      margin-bottom: 24px;
+      line-height: 1.8;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border: 1px solid;
+      border-radius: 4px;
+      font-size: 10px;
+      font-family: 'Orbitron', sans-serif;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      min-width: 120px;
+      background: transparent;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+      transition: left 0.5s ease;
+    }
+
+    .btn:hover::before {
+      left: 100%;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      border-color: #555;
+      color: #888;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: #888;
+      color: #aaa;
+    }
+
+    .btn-water {
+      border-color: var(--neon-blue);
+      color: var(--neon-blue);
+    }
+
+    .btn-water:hover {
+      background: rgba(0, 240, 255, 0.15);
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.4), inset 0 0 20px rgba(0, 240, 255, 0.1);
+      text-shadow: 0 0 10px var(--neon-blue);
+    }
+
+    .btn-standing {
+      border-color: var(--neon-pink);
+      color: var(--neon-pink);
+    }
+
+    .btn-standing:hover {
+      background: rgba(255, 0, 255, 0.15);
+      box-shadow: 0 0 20px rgba(255, 0, 255, 0.4), inset 0 0 20px rgba(255, 0, 255, 0.1);
+      text-shadow: 0 0 10px var(--neon-pink);
+    }
+
+    .water-theme .title-bar-title,
+    .water-theme .icon-ring {
+      color: var(--neon-blue);
+      border-color: var(--neon-blue);
+      box-shadow: 0 0 10px var(--neon-blue), inset 0 0 10px rgba(0, 240, 255, 0.1);
+    }
+
+    .water-theme .icon {
+      color: var(--neon-blue);
+    }
+
+    .water-theme h1 {
+      color: var(--neon-blue);
+      text-shadow: 0 0 10px var(--neon-blue), 0 0 20px var(--neon-blue), 0 0 40px var(--neon-blue);
+    }
+
+    .standing-theme .title-bar-title,
+    .standing-theme .icon-ring {
+      color: var(--neon-pink);
+      border-color: var(--neon-pink);
+      box-shadow: 0 0 10px var(--neon-pink), inset 0 0 10px rgba(255, 0, 255, 0.1);
+    }
+
+    .standing-theme .icon {
+      color: var(--neon-pink);
+    }
+
+    .standing-theme h1 {
+      color: var(--neon-pink);
+      text-shadow: 0 0 10px var(--neon-pink), 0 0 20px var(--neon-pink), 0 0 40px var(--neon-pink);
+    }
+  </style>
+</head>
+<body class="water-theme" id="body">
+  <div class="title-bar">
+    <div class="title-bar-title">提醒 // ALERT</div>
+    <div class="title-bar-buttons">
+      <button class="title-bar-btn btn-close" id="closeBtn" title="关闭"></button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="container">
+      <div class="icon-container">
+        <div class="icon-ring"></div>
+        <div class="icon-ring"></div>
+        <div class="icon-ring"></div>
+        <div class="icon" id="reminderIcon">💧</div>
+      </div>
+      <h1 id="reminderTitle">补水时间 // HYDRATE</h1>
+      <p id="reminderText">该补充水分啦，保持健康！</p>
+      <div class="btn-group">
+        <button class="btn btn-water" id="confirmBtn">确认 // CONFIRM</button>
+        <button class="btn btn-secondary" id="snoozeBtn">稍后 // SNOOZE</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const body = document.getElementById('body');
+    const reminderIcon = document.getElementById('reminderIcon');
+    const reminderTitle = document.getElementById('reminderTitle');
+    const reminderText = document.getElementById('reminderText');
+    const confirmBtn = document.getElementById('confirmBtn');
+    const snoozeBtn = document.getElementById('snoozeBtn');
+    const closeBtn = document.getElementById('closeBtn');
+
+    let currentType = 'water';
+
+    window.electronAPI.onReminderType((type) => {
+      currentType = type;
+      if (type === 'water') {
+        body.className = 'water-theme';
+        reminderIcon.textContent = '💧';
+        reminderTitle.textContent = '补水时间 // HYDRATE';
+        reminderText.textContent = '该补充水分啦，保持健康！';
+        confirmBtn.textContent = '饮用 // DRINK';
+        confirmBtn.className = 'btn btn-water';
+      } else {
+        body.className = 'standing-theme';
+        reminderIcon.textContent = '🧍';
+        reminderTitle.textContent = '站立时间 // STAND';
+        reminderText.textContent = '站起来活动10分钟，舒展一下身体！';
+        confirmBtn.textContent = '确认 // CONFIRM';
+        confirmBtn.className = 'btn btn-standing';
+      }
+    });
+
+    confirmBtn.addEventListener('click', async () => {
+      if (currentType === 'water') {
+        await window.electronAPI.drinkWater();
+      }
+      await window.electronAPI.closeReminder();
+    });
+
+    snoozeBtn.addEventListener('click', async () => {
+      await window.electronAPI.snooze(currentType);
+    });
+
+    closeBtn.addEventListener('click', async () => {
+      await window.electronAPI.closeReminder();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>健康提醒 // HEALTH MONITOR</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --neon-blue: #00f0ff;
+      --neon-pink: #ff00ff;
+      --neon-cyan: #00ffcc;
+      --neon-purple: #8b5cf6;
+      --dark-bg: #0a0a0f;
+      --card-bg: rgba(15, 15, 25, 0.8);
+      --glass-border: rgba(0, 240, 255, 0.3);
+    }
+
+    body {
+      font-family: 'Noto Sans SC', sans-serif;
+      background: var(--dark-bg);
+      color: #e0e0e0;
+      min-height: 100vh;
+      padding: 0;
+      position: relative;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    .title-bar {
+      height: 32px;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      -webkit-app-region: drag;
+      position: relative;
+      z-index: 100;
+    }
+
+    .title-bar-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--neon-blue);
+      text-shadow: 0 0 5px var(--neon-blue);
+    }
+
+    .title-bar-buttons {
+      display: flex;
+      gap: 8px;
+      -webkit-app-region: no-drag;
+    }
+
+    .title-bar-btn {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-close {
+      background: #ff5f57;
+    }
+
+    .btn-close:hover {
+      background: #ff3b30;
+      box-shadow: 0 0 10px #ff5f57;
+    }
+
+    .content {
+      padding: 20px;
+      height: calc(100vh - 32px);
+      overflow-y: auto;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background:
+        linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+      background-size: 50px 50px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.1),
+        rgba(0, 0, 0, 0.1) 1px,
+        transparent 1px,
+        transparent 2px
+      );
+      pointer-events: none;
+      z-index: 1;
+      animation: scanline 8s linear infinite;
+    }
+
+    @keyframes scanline {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(100px); }
+    }
+
+    .container {
+      max-width: 360px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    h1 {
+      font-family: 'Orbitron', sans-serif;
+      text-align: center;
+      font-size: 18px;
+      margin-bottom: 24px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--neon-blue);
+      text-shadow:
+        0 0 5px var(--neon-blue),
+        0 0 10px var(--neon-blue),
+        0 0 20px var(--neon-blue),
+        0 0 40px var(--neon-blue);
+      animation: titlePulse 2s ease-in-out infinite;
+    }
+
+    @keyframes titlePulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.8; }
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+      animation: cardGlow 3s ease-in-out infinite;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--neon-blue), transparent);
+      animation: borderScan 3s linear infinite;
+    }
+
+    @keyframes borderScan {
+      0% { left: -100%; }
+      100% { left: 100%; }
+    }
+
+    @keyframes cardGlow {
+      0%, 100% { box-shadow: 0 0 10px rgba(0, 240, 255, 0.1), inset 0 0 20px rgba(0, 240, 255, 0.05); }
+      50% { box-shadow: 0 0 20px rgba(0, 240, 255, 0.2), inset 0 0 30px rgba(0, 240, 255, 0.1); }
+    }
+
+    .card h2 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 12px;
+      margin-bottom: 16px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--neon-cyan);
+      text-shadow: 0 0 10px var(--neon-cyan);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card h2::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--neon-cyan), transparent);
+      opacity: 0.5;
+    }
+
+    .water-progress {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .water-drop {
+      width: 28px;
+      height: 36px;
+      clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+      background: rgba(0, 240, 255, 0.15);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+    }
+
+    .water-drop::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 60%;
+      height: 60%;
+      background: rgba(0, 240, 255, 0.1);
+      clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    }
+
+    .water-drop.filled {
+      background: linear-gradient(135deg, var(--neon-blue), var(--neon-cyan));
+      border-color: var(--neon-blue);
+      box-shadow:
+        0 0 10px var(--neon-blue),
+        0 0 20px var(--neon-blue),
+        0 0 40px rgba(0, 240, 255, 0.5),
+        inset 0 0 10px rgba(255, 255, 255, 0.3);
+      animation: dropPulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes dropPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .status-text {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--neon-blue);
+      font-family: 'Orbitron', sans-serif;
+      letter-spacing: 1px;
+      text-shadow: 0 0 5px var(--neon-blue);
+    }
+
+    .standing-info {
+      text-align: center;
+      font-size: 12px;
+      line-height: 2;
+      color: #a0a0a0;
+    }
+
+    .standing-info p {
+      position: relative;
+      padding-left: 20px;
+    }
+
+    .standing-info p::before {
+      content: '>';
+      position: absolute;
+      left: 25px;
+      color: var(--neon-pink);
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    .toggle-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(0, 240, 255, 0.1);
+    }
+
+    .toggle-container:last-child {
+      margin-bottom: 0;
+      border-bottom: none;
+    }
+
+    .toggle-container h2 {
+      font-size: 11px;
+      margin-bottom: 0;
+      letter-spacing: 1px;
+    }
+
+    .toggle-container h2::after {
+      display: none;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 50px;
+      height: 26px;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 0, 255, 0.3);
+      transition: 0.3s;
+      border-radius: 26px;
+    }
+
+    .slider::before {
+      position: absolute;
+      content: '';
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: var(--neon-pink);
+      box-shadow: 0 0 10px var(--neon-pink);
+      transition: 0.3s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: rgba(0, 240, 255, 0.1);
+      border-color: var(--neon-blue);
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.3), inset 0 0 10px rgba(0, 240, 255, 0.1);
+    }
+
+    input:checked + .slider::before {
+      transform: translateX(24px);
+      background-color: var(--neon-blue);
+      box-shadow: 0 0 10px var(--neon-blue), 0 0 20px var(--neon-blue);
+    }
+
+    .hint-text {
+      text-align: center;
+      margin-top: 14px;
+      font-size: 10px;
+      color: #666;
+      line-height: 1.8;
+      font-style: italic;
+    }
+
+    .hint-text::before {
+      content: '[ ';
+      color: var(--neon-purple);
+    }
+
+    .hint-text::after {
+      content: ' ]';
+      color: var(--neon-purple);
+    }
+
+    .manual-btn {
+      width: 100%;
+      padding: 12px 20px;
+      margin-top: 14px;
+      border: 1px solid var(--neon-blue);
+      border-radius: 4px;
+      background: transparent;
+      color: var(--neon-blue);
+      font-size: 11px;
+      font-family: 'Orbitron', sans-serif;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .manual-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.2), transparent);
+      transition: left 0.5s;
+    }
+
+    .manual-btn:hover::before {
+      left: 100%;
+    }
+
+    .manual-btn:hover {
+      background: rgba(0, 240, 255, 0.1);
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.3), inset 0 0 20px rgba(0, 240, 255, 0.05);
+      text-shadow: 0 0 10px var(--neon-blue);
+    }
+
+    .manual-btn:active {
+      transform: scale(0.98);
+    }
+
+    .manual-btn.water-btn {
+      border-color: var(--neon-blue);
+      color: var(--neon-blue);
+    }
+
+    .manual-btn.water-btn:hover {
+      background: rgba(0, 240, 255, 0.1);
+    }
+
+    .manual-btn.standing-btn {
+      border-color: var(--neon-pink);
+      color: var(--neon-pink);
+    }
+
+    .manual-btn.standing-btn::before {
+      background: linear-gradient(90deg, transparent, rgba(255, 0, 255, 0.2), transparent);
+    }
+
+    .manual-btn.standing-btn:hover {
+      background: rgba(255, 0, 255, 0.1);
+      box-shadow: 0 0 20px rgba(255, 0, 255, 0.3), inset 0 0 20px rgba(255, 0, 255, 0.05);
+      text-shadow: 0 0 10px var(--neon-pink);
+    }
+
+    .status-online {
+      color: var(--neon-cyan);
+      text-shadow: 0 0 5px var(--neon-cyan);
+    }
+
+    .status-offline {
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <div class="title-bar">
+    <div class="title-bar-title">健康提醒 // HEALTH MONITOR</div>
+    <div class="title-bar-buttons">
+      <button class="title-bar-btn btn-close" id="closeBtn" title="关闭"></button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="container">
+      <h1>健康提醒 // HEALTH</h1>
+
+      <div class="card">
+        <h2>💧 补水系统 // HYDRATION</h2>
+        <div class="water-progress" id="waterProgress"></div>
+        <div class="status-text" id="waterStatus">LEVEL: 0/8</div>
+        <button class="manual-btn water-btn" id="addWaterBtn">记录 // LOG DRINK</button>
+      </div>
+
+      <div class="card">
+        <h2>🧍 站立模式 // STANDING</h2>
+        <div class="standing-info">
+          <p>工作日 // WORKDAY: 09:00-18:00</p>
+          <p>站立 // STANDING: 每小时50分</p>
+          <p>喝水 // WATER: 每小时00分</p>
+          <p id="workdayStatus"></p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toggle-container">
+          <h2>🔔 提醒系统 // ALERTS</h2>
+          <label class="toggle-switch">
+            <input type="checkbox" id="toggleSwitch" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="toggle-container">
+          <h2>🚀 自启动 // AUTOSTART</h2>
+          <label class="toggle-switch">
+            <input type="checkbox" id="autoLaunchSwitch">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="hint-text">
+          关闭窗口最小化至托盘<br>
+          双击托盘图标恢复
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const waterProgress = document.getElementById('waterProgress');
+    const waterStatus = document.getElementById('waterStatus');
+    const addWaterBtn = document.getElementById('addWaterBtn');
+    const toggleSwitch = document.getElementById('toggleSwitch');
+    const autoLaunchSwitch = document.getElementById('autoLaunchSwitch');
+    const workdayStatus = document.getElementById('workdayStatus');
+    const closeBtn = document.getElementById('closeBtn');
+
+    function renderWaterDrops(count) {
+      waterProgress.innerHTML = '';
+      for (let i = 0; i < 8; i++) {
+        const drop = document.createElement('div');
+        drop.className = 'water-drop' + (i < count ? ' filled' : '');
+        drop.style.animationDelay = (i * 0.1) + 's';
+        waterProgress.appendChild(drop);
+      }
+      waterStatus.textContent = `LEVEL: ${count}/8`;
+    }
+
+    async function init() {
+      const status = await window.electronAPI.getStatus();
+      renderWaterDrops(status.waterCount);
+      toggleSwitch.checked = status.isRunning;
+
+      const autoLaunch = await window.electronAPI.getAutoLaunch();
+      autoLaunchSwitch.checked = autoLaunch;
+
+      if (status.isWorkday) {
+        workdayStatus.innerHTML = status.isWorkHours
+          ? '<span class="status-online">● 系统在线 // ACTIVE</span>'
+          : '<span class="status-offline">○ 非工作时间 // INACTIVE</span>';
+      } else {
+        workdayStatus.innerHTML = '<span class="status-offline">○ 休息日 // REST DAY</span>';
+      }
+    }
+
+    addWaterBtn.addEventListener('click', async () => {
+      const count = await window.electronAPI.drinkWater();
+      renderWaterDrops(count);
+    });
+
+    toggleSwitch.addEventListener('change', async (e) => {
+      await window.electronAPI.toggleReminders(e.target.checked);
+    });
+
+    autoLaunchSwitch.addEventListener('change', async (e) => {
+      await window.electronAPI.setAutoLaunch(e.target.checked);
+    });
+
+    closeBtn.addEventListener('click', async () => {
+      await window.electronAPI.closeWindow();
+    });
+
+    window.electronAPI.onWaterCountUpdated((count) => {
+      renderWaterDrops(count);
+    });
+
+    window.electronAPI.onAutoLaunchUpdated((enabled) => {
+      autoLaunchSwitch.checked = enabled;
+    });
+
+    init();
+  </script>
+</body>
+</html>
